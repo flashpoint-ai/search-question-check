@@ -2,6 +2,14 @@
 
 **Live demo:** [search-question-check.vercel.app](https://search-question-check.vercel.app) (demo mode, made-up data, no spend)
 
+<!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
+**[Flashpoint MCP](https://docs.flashpoint.ai):** Run surveys and real or synthetic respondent panels from any AI agent, with pay-per-call USDC.
+
+```bash
+claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
+```
+<!-- tagline:end -->
+
 **People ask Google questions before they ever reach your site. Find out which ones, and whose answer they trust.** Search Question Check pulls every question and AI-style search that showed your site in Google, free from Search Console, and shows the clicks you're missing on each. Then it asks real people, through the [Flashpoint MCP](https://docs.flashpoint.ai), which of three answers they'd trust and which brand they'd trust to answer. You get an answer brief: what to put at the top of each page.
 
 **Useful on its own, for free:**
@@ -14,12 +22,6 @@
 It opens in **demo mode**: a made-up brand, no keys, no wallet, no network calls, no spend. Deploy it and click through the whole flow in about a minute.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fsearch-question-check&project-name=search-question-check&repository-name=search-question-check)
-
-**Add the Flashpoint MCP to Claude Code:**
-
-```bash
-claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
-```
 
 > The demo brand, Tidewell, and its competitors, Brookvale and Aquanest, do not exist. Every search, page, answer and number in demo mode is made up.
 
