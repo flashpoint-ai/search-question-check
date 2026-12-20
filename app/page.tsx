@@ -7,6 +7,7 @@ import type { AnswerSet, QuestionPack, Study } from "@/lib/types";
 import { sourcesFor, type TrustVerdict } from "@/lib/verdict";
 import { buildBrief, buildTrackerExport } from "@/lib/brief";
 import { PackTop, QuestionTable, PickCard, Scoreboard, ResultCard } from "./parts";
+import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { answers?: AnswerSet[]; conversationId?: string; surveyId?: string };
 type Config = { searchMode: "mock" | "live"; mode: "mock" | "live"; site: string; maxPerSession: number };
@@ -112,7 +113,7 @@ export default function Home() {
     const el = ref.current;
     if (!el) return;
     const offset = (barRef.current?.offsetHeight ?? 0) + 16;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: "auto" });
   };
   const scrollTo = (ref: React.RefObject<HTMLElement | null>) => setTimeout(() => jump(ref), 80);
 
@@ -162,10 +163,7 @@ export default function Home() {
     <main className="board">
       <nav className="topbar" ref={barRef}>
         <div className="brand">
-          <span className="logo" aria-hidden>
-            <span className="logo-desk" />
-            <span className="logo-field" />
-          </span>
+          <FlashpointMark />
           Search Question Check
         </div>
         <ol className="progress-nav" aria-label="Jump to a section">
@@ -433,6 +431,7 @@ export default function Home() {
         )}
         <footer>
           Searches from <a href="https://developers.google.com/webmaster-tools">Google Search Console</a>, people on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Live mode never confirms a quote or recruits real people for you.
+          <Credits repo="search-question-check" />
         </footer>
       </section>
     </main>
