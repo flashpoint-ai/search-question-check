@@ -1,5 +1,7 @@
 # Search Question Check
 
+**Live demo:** [search-question-check.vercel.app](https://search-question-check.vercel.app) (demo mode, made-up data, no spend)
+
 **People ask Google questions before they ever reach your site. Find out which ones, and whose answer they trust.** Search Question Check pulls every question and AI-style search that showed your site in Google, free from Search Console, and shows the clicks you're missing on each. Then it asks real people, through the [Flashpoint MCP](https://docs.flashpoint.ai), which of three answers they'd trust and which brand they'd trust to answer. You get an answer brief: what to put at the top of each page.
 
 **Useful on its own, for free:**
