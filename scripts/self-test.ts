@@ -11,6 +11,7 @@ import { buildBrief, buildTrackerExport } from "../lib/brief";
 import { readPrompt } from "../lib/mock";
 import { SAMPLE } from "../data/sample";
 import type { Study } from "../lib/types";
+import { checkPanelArgs } from "../lib/mock";
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -99,6 +100,15 @@ check(/not tested yet/.test(buildBrief(pack, study, input.answers)), "brief work
 const exp = buildTrackerExport(pack, study, v);
 check(exp.prompts.length === 4 && exp.prompts.every((p) => p.id && p.text && p.topic && p.set), "tracker export uses the { id, text, topic, set } prompt shape");
 check(exp.humanBaseline.length === 4 && typeof exp.humanBaseline[0].brandShare === "number", "tracker export carries the human baseline");
+
+
+// Panel actions were renamed (create_and_run -> synth_create_and_run, Dec 2026).
+let oldNameRejected = false;
+try { checkPanelArgs({ action: "create_and_run", name: "x", num_respondents: 10, research_objective: "x" }); } catch { oldNameRejected = true; }
+check(oldNameRejected, "panel rejects the old create_and_run action name");
+let newNameOk = true;
+try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
+check(newNameOk, "panel accepts synth_create_and_run");
 
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed. Demo mode, no network, no spend.");
 process.exit(failures ? 1 : 0);

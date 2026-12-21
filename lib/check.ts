@@ -142,7 +142,7 @@ export async function runStep(step: Step, input: CheckInput): Promise<StepResult
   const prompt = buildPrompt(step, input);
   const args: Record<string, unknown> =
     tool === "panel"
-      ? { action: "create_and_run", name: `${input.study!.brand} answer trust panel`, num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: prompt, survey_id: input.surveyId }
+      ? { action: "synth_create_and_run", name: `${input.study!.brand} answer trust panel`, num_respondents: Math.min(200, input.syntheticSize ?? 150), research_objective: prompt, survey_id: input.surveyId }
       : {
           brief: prompt,
           ...(input.conversationId ? { conversation_id: input.conversationId } : {}),
