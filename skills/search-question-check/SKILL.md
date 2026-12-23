@@ -10,11 +10,11 @@ Run from this repo's root.
 ## Steps
 
 1. **Questions (free).** `npm run questions -- <property> [--days 90] [--top 20]`
-   Prints JSON (and a table on stderr): grouped questions with impressions, CTR vs the usual rate, `missedClicks`, the page, and `ai` (AI Overviews and AI Mode impressions for that page). Needs `SEARCH_MODE=live`, plus `GSC_SERVICE_ACCOUNT_JSON` or `GSC_ACCESS_TOKEN`. The property is `sc-domain:example.com` or `https://www.example.com/`.
+   Prints JSON (and a table on stderr): grouped questions with impressions, CTR vs the usual rate, `missedClicks`, the page, and `ai` (AI Overviews and AI Mode impressions for that page). Needs `GSC_SERVICE_ACCOUNT_JSON` or `GSC_ACCESS_TOKEN`. The property is `sc-domain:example.com` or `https://www.example.com/`.
    No keys? Ask the user for a Search Console export and run `npm run questions -- --csv Queries.csv`.
 2. **Trust check (paid).** Start the app (`npm run dev`), pick up to 5 questions, and click **Ask people**. About 1.60 USDC on Flashpoint. Needs `FLASHPOINT_MODE=live` and `WALLET_PRIVATE_KEY`. **Ask the user before running this step**, and say what it costs.
 
-Load env vars with `node --env-file=.env.local node_modules/.bin/tsx scripts/questions.ts <property>` if they are in `.env.local`.
+The commands read `.env.local`. Copy `.env.example` to make one.
 
 ## Reading the result
 

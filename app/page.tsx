@@ -7,6 +7,7 @@ import type { AnswerSet, QuestionPack, Study } from "@/lib/types";
 import { sourcesFor, type TrustVerdict } from "@/lib/verdict";
 import { buildBrief, buildTrackerExport } from "@/lib/brief";
 import { PackTop, QuestionTable, PickCard, Scoreboard, ResultCard } from "./parts";
+import { Handoff } from "./handoff";
 import { Credits, FlashpointMark } from "./credits";
 
 type RunState = { answers?: AnswerSet[]; conversationId?: string; surveyId?: string };
@@ -138,7 +139,7 @@ export default function Home() {
     let cur: RunState = {};
     for (const s of FIELD_STEPS) {
       const r = await call(s.id, { pack, study, syntheticSize, ...cur });
-      if (!r) return;
+      if (!r || r.handoff) return;
       cur = { answers: r.answers ?? cur.answers, conversationId: r.conversationId ?? cur.conversationId, surveyId: r.surveyId ?? cur.surveyId };
       setState(cur);
       if (r.verdict) setVerdict(r.verdict);
@@ -361,11 +362,13 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+            ) : results.design?.handoff ? (
+              <Handoff prompt={results.design.handoff} />
             ) : (
               <div className="cta-band">
                 <p>
                   One survey of <b>{audience.trim() || "your audience"}</b> tests {study.questions.length} question{study.questions.length === 1 ? "" : "s"}
-                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". Demo mode, no spend"}.
+                  {config?.mode === "live" ? ", about 1.60 USDC on Flashpoint" : ". No spend"}.
                 </p>
                 <button className="go people" onClick={askPeople} disabled={working || !ready}>
                   Ask people

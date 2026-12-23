@@ -1,6 +1,85 @@
 # Search Question Check
 
-**Live demo:** [search-question-check.vercel.app](https://search-question-check.vercel.app) (demo mode, made-up data, no spend)
+**See the questions people ask before they reach your site, and write the answer they'll trust.**
+
+**[Try the live demo](https://search-question-check.vercel.app)** (made-up data, no keys, no spend)
+
+## The problem
+
+People see your page in Google and click someone else's. Or an AI assistant answers for you and cites a competitor. Search Console holds the numbers, but it's a list of thousands of queries. It doesn't tell you which questions matter, or what a good answer would look like.
+
+## A better way
+
+You have a short list of the questions costing you the most clicks. For each one, you know which answer people trusted, who they'd trust to give it, and what to put at the top of the page.
+
+## How Search Question Check gets you there
+
+1. **Find the questions.** The app reads your Search Console data, groups the different ways people ask the same thing, and ranks them by the clicks you're missing. It also shows how often each page appears in Google's AI answers. This part is free.
+2. **Test three answers.** People see them with no brand names and pick the one they'd trust. Then they say who they'd trust to answer. AI personas go first, as a dry run. Then you get a quote to ask real people. You approve it before anything is spent on them.
+3. **Get an answer brief.** One page per question, with the answer to put at the top.
+
+## Example output
+
+**This is the demo, with made-up data.** Tidewell, its competitors and every number below are fictional. No real people were asked.
+
+| Question | Times seen | Clicks missed | Answer people trusted most |
+| --- | --- | --- | --- |
+| Do water filters remove PFAS? | 21,500 | 1,263 | The one that named its source (51%) |
+| How often should I change my water filter? | 31,500 | 905 | The direct one with a number (52%) |
+
+Two questions, two different winning answers. On the first, only 4% would trust Tidewell to answer, and 48% would trust a health or government site. So that page should lead with the standard it's certified to, not the brand.
+
+![Demo: which answer people trust, and which source they trust to give it](docs/screenshot-trust.png)
+
+## Next steps
+
+### What works now, and what needs a key
+
+| | What you get | What you need |
+| --- | --- | --- |
+| **Now** | A demo with a made-up brand, or your own questions from a pasted Search Console export | Nothing |
+| **Paste one key** | Your questions straight from Search Console, how often each page shows in AI answers, and a survey ready to run | A free Google service account key, and your site's address. [Setup steps](#go-live-on-vercel) |
+| **Ask people** | Which answer people trust, and who they trust to give it | A [Flashpoint](https://docs.flashpoint.ai) wallet with a little USDC, and `FLASHPOINT_MODE=live`. About 1.60 USDC a run. Real people cost extra, at a price you approve first |
+
+Copy `.env.example` to `.env.local`, fill in `GSC_SITE_URL` and `GSC_SERVICE_ACCOUNT_JSON`, run `npm run dev` and click **Find questions**. A pasted key works on your own computer. On a public URL like Vercel you turn it on yourself, because anyone with the link could use it.
+
+### Run it on your computer
+
+You need Node.js 20 or newer.
+
+```bash
+git clone https://github.com/flashpoint-ai/search-question-check.git
+cd search-question-check
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and click **Find questions**.
+
+Check the whole flow from the command line (demo mode, no spend):
+
+```bash
+npm test
+```
+
+Or run the free step as a tool your own agent can call. It prints JSON and a short table:
+
+```bash
+npm run questions                                  # demo data
+npm run questions -- sc-domain:example.com         # your site (reads your key from .env.local)
+npm run questions -- --csv Queries.csv             # a Search Console export, no keys
+npm run questions -- sc-domain:example.com --days 28 --top 10
+```
+
+`GET /api/questions?site=sc-domain:example.com&days=90` returns the same JSON from a deployed app.
+
+#### Use it as a Claude skill
+
+This repo ships a Claude Code skill at `skills/search-question-check/SKILL.md`. Copy it into `.claude/skills/` (`mkdir -p .claude/skills && cp -r skills/search-question-check .claude/skills/`), open the repo in Claude Code and ask "what questions bring people to my site?". Claude runs the free step and asks before it spends anything.
+
+### Ask real people
+
+The trust check costs about 1.60 USDC in Flashpoint calls. Real people cost extra, at a price you approve first.
 
 <!-- tagline:start (edit docs/tagline.md in flashpoint-ai/mcp-examples) -->
 **[Flashpoint MCP](https://docs.flashpoint.ai):** Survey real people from any AI agent, and pay per call in USDC.
@@ -10,22 +89,15 @@ claude mcp add --transport http flashpoint https://api.flashpoint.ai/mcp
 ```
 <!-- tagline:end -->
 
-**People ask Google questions before they ever reach your site. Find out which ones, and whose answer they trust.** Search Question Check pulls every question and AI-style search that showed your site in Google, free from Search Console, and shows the clicks you're missing on each. Then it asks real people, through the [Flashpoint MCP](https://docs.flashpoint.ai), which of three answers they'd trust and which brand they'd trust to answer. You get an answer brief: what to put at the top of each page.
-
-**Useful on its own, for free:**
-
-- **The questions** come straight from your Search Console data, grouped so "how often to replace a water filter" and "how often should I change my water filter" count as one question. Each one shows impressions, your click rate vs the usual rate for your position, and the clicks you're missing.
-- **AI answers.** For each page, how often it shows in Google's AI Overviews and AI Mode, from Search Console's generative AI data.
-- **No setup option.** Paste a Search Console export into the app and see your questions with no keys at all.
-- **The trust check** is the optional paid step, on Flashpoint.
-
-It opens in **demo mode**: a made-up brand, no keys, no wallet, no network calls, no spend. Deploy it and click through the whole flow in about a minute.
+### Deploy in one click
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflashpoint-ai%2Fsearch-question-check&project-name=search-question-check&repository-name=search-question-check)
 
-> The demo brand, Tidewell, and its competitors, Brookvale and Aquanest, do not exist. Every search, page, answer and number in demo mode is made up.
+1. Click **Deploy with Vercel**.
+2. Pick a name and click **Deploy**. You don't need to set any variables.
+3. Open your new URL and click **Find questions**.
 
-![The questions people searched, with the clicks missed and how each page does in AI answers](docs/screenshot-questions.png)
+To see your own questions right away, click **Paste a Search Console export instead**. In Search Console, open **Performance**, click **Export**, and paste the Queries sheet.
 
 ---
 
@@ -52,46 +124,6 @@ The app picks each winner and decides where your brand stands from the numbers, 
 
 **6. Export for an AI tracker.** If you track how ChatGPT, Claude or Perplexity answer questions in your space, **Export for AI tracker** saves the questions as prompts (`{ id, text, topic, set }`) with what people said next to each. Real search questions make better tracker prompts than ones you make up, and the human result gives you something to compare the AI answers with: if people trust a health site most and the assistants cite your competitor, you know which page to fix.
 
-## Deploy in one click
-
-1. Click **Deploy with Vercel** above.
-2. Pick a name and click **Deploy**. You don't need to set any variables.
-3. Open your new URL and click **Find questions**.
-
-To see your own questions right away, click **Paste a Search Console export instead**. In Search Console, open **Performance**, click **Export**, and paste the Queries sheet.
-
-## Run it on your computer
-
-You need Node.js 20 or newer.
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000 and click **Find questions**.
-
-Check the whole flow from the command line (demo mode, no spend):
-
-```bash
-npm test
-```
-
-Or run the free step as a tool your own agent can call. It prints JSON and a short table:
-
-```bash
-npm run questions                                  # demo data
-npm run questions -- sc-domain:example.com         # your site (SEARCH_MODE=live)
-npm run questions -- --csv Queries.csv             # a Search Console export, no keys
-npm run questions -- sc-domain:example.com --days 28 --top 10
-```
-
-`GET /api/questions?site=sc-domain:example.com&days=90` returns the same JSON from a deployed app.
-
-### Use it as a Claude skill
-
-This repo ships a Claude Code skill at `skills/search-question-check/SKILL.md`. Copy it into `.claude/skills/` (`mkdir -p .claude/skills && cp -r skills/search-question-check .claude/skills/`), open the repo in Claude Code and ask "what questions bring people to my site?". Claude runs the free step and asks before it spends anything.
-
 ## How each step works
 
 | Step | What happens | Runs on | Live cost |
@@ -113,7 +145,7 @@ None are needed for demo mode. See `.env.example` for the full list. The two par
 
 | Variable | What it does |
 | --- | --- |
-| `SEARCH_MODE` | `mock` (default) or `live` to read your Search Console data. Free. |
+| `SEARCH_MODE` | Leave it empty on your computer: a pasted key is enough. `live` turns Search Console on for a Vercel deployment. `mock` keeps the demo even with a key. |
 | `GSC_SITE_URL` | Your property, exactly as Search Console names it: `sc-domain:example.com` or `https://www.example.com/` |
 | `GSC_SERVICE_ACCOUNT_JSON` | A Google Cloud service account key (the JSON, or base64 of it). See below. |
 | `GSC_ACCESS_TOKEN` | Instead of a service account, for a quick test: an OAuth token with the `webmasters.readonly` scope. Expires in an hour. |
@@ -121,7 +153,7 @@ None are needed for demo mode. See `.env.example` for the full list. The two par
 | `WALLET_PRIVATE_KEY` | Flashpoint live mode only. A test wallet with a little USDC on Base. |
 | `MAX_USDC_PER_CALL`, `MAX_USDC_PER_SESSION` | Spend caps for Flashpoint live mode. Defaults 1 and 5. |
 
-## Go live safely
+## Go live on Vercel
 
 1. **Search Console:** in [Google Cloud](https://console.cloud.google.com), create a project, turn on the **Google Search Console API**, create a service account and download a JSON key. In Search Console, open **Settings > Users and permissions** and add the service account's email as a user (Restricted is enough). In Vercel, under **Settings > Environment Variables**, add `SEARCH_MODE` = `live`, `GSC_SITE_URL`, and `GSC_SERVICE_ACCOUNT_JSON` (mark it sensitive). Redeploy. This part is free.
 2. **People:** create a fresh wallet just for this app with a small amount of USDC on Base. Add `FLASHPOINT_MODE` = `live`, `WALLET_PRIVATE_KEY` (sensitive) and the two spend caps. Redeploy.

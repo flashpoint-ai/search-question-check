@@ -1,16 +1,21 @@
 // The free step from the terminal, for your own agent, a Claude skill or a cron job.
 //
-//   npm run questions                                   # demo data (SEARCH_MODE=mock)
-//   npm run questions -- sc-domain:example.com          # your site (SEARCH_MODE=live + a Google key)
+//   npm run questions                                   # demo data 
+//   npm run questions -- sc-domain:example.com          # your site (needs a Google key)
 //   npm run questions -- --csv Queries.csv              # a Search Console export, no keys
 //   npm run questions -- sc-domain:example.com --days 28 --top 10
 //
 // Prints the grouped questions as JSON and a short table on stderr. No Flashpoint calls, no spend.
-// Modes come from your environment (.env.local is not read here; use
-// `node --env-file=.env.local node_modules/.bin/tsx scripts/questions.ts ...` or export them).
+// Keys and settings come from .env.local or your shell. Your shell wins if both set the same one.
 
 import { readFileSync } from "node:fs";
 import { buildQuestionPack } from "../lib/gsc";
+
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  /* no .env.local; use the shell */
+}
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {

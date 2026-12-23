@@ -12,7 +12,8 @@
 // Flashpoint live cost (public wallet prices): 0.50 + up to 0.60 + 0.50 = about 1.60 USDC,
 // plus 0.50 for the real-people quote, before any real-panel spend.
 
-import { getClient, type ToolResult } from "./flashpoint";
+import { getClient, getMode, type ToolResult } from "./flashpoint";
+import { handoffPrompt } from "./handoff";
 import { buildQuestionPack, getSearchMode } from "./gsc";
 import { extractAnswers, extractVerdict, sourcesFor, VERDICT_SCHEMA, type TrustVerdict } from "./verdict";
 import { stripJson } from "./reply";
@@ -46,6 +47,8 @@ export type StepResult = Omit<ToolResult, "data"> & {
   pack?: QuestionPack;
   answers?: AnswerSet[];
   verdict?: TrustVerdict;
+  /** Set instead of made-up answers when the research is real and Flashpoint isn't connected. */
+  handoff?: string;
 };
 
 export const TOOL_FOR: Record<Step, string> = {
@@ -136,6 +139,11 @@ export async function runStep(step: Step, input: CheckInput): Promise<StepResult
   const bad = validateStudy(input.study);
   if (bad) throw new Error(bad);
   if (["synthetic", "results", "real"].includes(step) && !input.conversationId) throw new Error("Draft the survey first.");
+
+  if (input.pack?.source !== undefined && input.pack.source !== "demo" && getMode() === "mock") {
+    const prompt = buildPrompt("design", input);
+    return { text: "Survey prompt ready. Nothing was sent.", costUsdc: 0, step, tool: TOOL_FOR[step], brief: prompt, mode: "mock", handoff: handoffPrompt(prompt) };
+  }
 
   const client = await getClient();
   const tool = TOOL_FOR[step];

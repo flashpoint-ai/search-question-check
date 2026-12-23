@@ -5,6 +5,7 @@ process.env.FLASHPOINT_MODE = "mock";
 process.env.MOCK_DELAY_MS = "0";
 
 import { runStep, buildPrompt, validateStudy, type CheckInput } from "../lib/check";
+import { getSearchMode } from "../lib/gsc";
 import { extractVerdict, decideStanding, sourcesFor, type TrustVerdict } from "../lib/verdict";
 import { groupQuestions, kindsOf, parseSearchConsoleCsv, QUESTION_REGEX, expectedCtr, tidy } from "../lib/questions";
 import { buildBrief, buildTrackerExport } from "../lib/brief";
@@ -109,6 +110,27 @@ check(oldNameRejected, "panel rejects the old create_and_run action name");
 let newNameOk = true;
 try { checkPanelArgs({ action: "synth_create_and_run", name: "x", num_respondents: 10, research_objective: "x", survey_id: "s" }); } catch { newNameOk = false; }
 check(newNameOk, "panel accepts synth_create_and_run");
+
+// A pasted key turns the live step on locally, but not on a public Vercel URL.
+const saved = { ...process.env };
+const mode = (e: Record<string, string>) => {
+  for (const k of ["SEARCH_MODE", "GSC_SERVICE_ACCOUNT_JSON", "VERCEL"]) delete process.env[k];
+  Object.assign(process.env, e);
+  return getSearchMode();
+};
+check(mode({}) === "mock", "no key: demo");
+check(mode({ GSC_SERVICE_ACCOUNT_JSON: "k" }) === "live", "a pasted key is enough on your computer");
+check(mode({ GSC_SERVICE_ACCOUNT_JSON: "k", VERCEL: "1" }) === "mock", "on Vercel a key alone stays in demo");
+check(mode({ GSC_SERVICE_ACCOUNT_JSON: "k", VERCEL: "1", SEARCH_MODE: "live" }) === "live", "on Vercel SEARCH_MODE=live opts in");
+check(mode({ GSC_SERVICE_ACCOUNT_JSON: "k", SEARCH_MODE: "mock" }) === "mock", "SEARCH_MODE=mock keeps the demo");
+for (const k of ["SEARCH_MODE", "GSC_SERVICE_ACCOUNT_JSON", "VERCEL"]) delete process.env[k];
+Object.assign(process.env, saved);
+
+// Real research and no Flashpoint wallet: hand back the survey prompt, never made-up answers.
+for (const step of ["design", "synthetic", "results", "real"] as const) {
+  const h = await runStep(step, { ...input, pack: { ...pack, source: "csv" } });
+  check(!!h.handoff && !h.verdict && h.costUsdc === 0, `${step}: survey prompt instead of made-up answers`);
+}
 
 console.log(failures ? `\n${failures} check(s) failed.` : "\nAll checks passed. Demo mode, no network, no spend.");
 process.exit(failures ? 1 : 0);

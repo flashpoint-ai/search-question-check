@@ -17,8 +17,14 @@ const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const API = "https://www.googleapis.com/webmasters/v3";
 const env = (k: string, fallback = "") => process.env[k]?.trim() || fallback;
 
+/**
+ * SEARCH_MODE wins if you set it. If you don't, a pasted Google key turns your own data on when
+ * the app runs on your computer. A Vercel URL is public, so there you opt in with SEARCH_MODE=live.
+ */
 export function getSearchMode(): "mock" | "live" {
-  return env("SEARCH_MODE", "mock") === "live" ? "live" : "mock";
+  const mode = env("SEARCH_MODE");
+  if (mode) return mode === "live" ? "live" : "mock";
+  return (env("GSC_SERVICE_ACCOUNT_JSON") || env("GSC_ACCESS_TOKEN")) && !process.env.VERCEL ? "live" : "mock";
 }
 
 // ---------- auth ----------
